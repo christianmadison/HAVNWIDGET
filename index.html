@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deputy + HAVN</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --dep-bg:#F4F5F7;--dep-white:#fff;--dep-nav:#2E3440;
+  --dep-green:#00B374;--dep-blue:#006AFF;--dep-red:#FF4B4B;
+  --dep-border:#E0E4EA;--dep-text:#1A2030;--dep-sub:#6B7280;
+  --amber:#E5A332;--amber2:#F7D117;
+  --navy:#04101C;--navy2:#071828;--navy3:#0D2240;
+  --teal:#0D6B5E;--teal2:#14957F;
+  --white:#fff;--g1:#CDD5E0;--g2:#8896A8;--g3:#4A5568;
+  --green:#1DB954;--red:#E53E3E;
+  --border:rgba(255,255,255,.07);
+}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--dep-bg)}
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* Deputy nav */
+#dep-nav{width:56px;flex-shrink:0;background:var(--dep-nav);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;border-right:1px solid rgba(255,255,255,.06);z-index:10}
+.dep-nav-ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;color:rgba(255,255,255,.45);transition:all .18s}
+.dep-nav-ic:hover{background:rgba(255,255,255,.08);color:#fff}
+.dep-nav-ic.on{background:rgba(255,255,255,.12);color:#fff}
+.dep-nav-logo{width:40px;height:40px;border-radius:10px;background:var(--dep-green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;margin-bottom:12px}
+.dep-nav-bot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+
+/* Deputy main */
+#dep-main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--dep-white)}
+.dep-topbar{height:52px;flex-shrink:0;background:var(--dep-white);border-bottom:1px solid var(--dep-border);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.dep-topbar-left{display:flex;align-items:center;gap:12px}
+.dep-view-tabs{display:flex;gap:0;border:1px solid var(--dep-border);border-radius:8px;overflow:hidden}
+.dep-view-tab{padding:5px 14px;font-size:12px;font-weight:500;cursor:pointer;background:none;border:none;color:var(--dep-sub);border-right:1px solid var(--dep-border);transition:all .15s}
+.dep-view-tab:last-child{border-right:none}
+.dep-view-tab.on{background:var(--dep-blue);color:#fff}
+.dep-date-nav{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--dep-text)}
+.dep-arrow{width:26px;height:26px;border:1px solid var(--dep-border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:var(--dep-sub)}
+.dep-topbar-right{display:flex;align-items:center;gap:8px}
+.dep-btn{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+.dep-btn-prim{background:var(--dep-blue);color:#fff}
+.dep-btn-ghost{background:none;border:1px solid var(--dep-border);color:var(--dep-sub)}
+.dep-av{width:30px;height:30px;border-radius:50%;background:#E8EAF0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--dep-sub)}
+.dep-schedule{flex:1;overflow-y:auto;overflow-x:hidden}
+.dep-schedule::-webkit-scrollbar{width:4px}
+.dep-schedule::-webkit-scrollbar-thumb{background:var(--dep-border);border-radius:2px}
+.dep-loc-hd{position:sticky;top:0;z-index:5;display:flex;background:var(--dep-bg);border-bottom:1px solid var(--dep-border);font-size:11px;font-weight:600;color:var(--dep-sub);text-transform:uppercase;letter-spacing:.07em}
+.dep-loc-name{width:160px;flex-shrink:0;padding:8px 14px;border-right:1px solid var(--dep-border)}
+.dep-day-col{flex:1;text-align:center;padding:8px 4px;border-right:1px solid var(--dep-border)}
+.dep-day-col:last-child{border-right:none}
+.dep-day-col.today{color:var(--dep-blue)}
+.dep-row{display:flex;border-bottom:1px solid var(--dep-border);transition:background .15s}
+.dep-row:hover{background:#F8F9FB}
+.dep-worker{width:160px;flex-shrink:0;padding:10px 14px;border-right:1px solid var(--dep-border);display:flex;align-items:center;gap:8px}
+.dep-w-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.dep-w-name{font-size:12px;font-weight:600;color:var(--dep-text)}
+.dep-w-role{font-size:10px;color:var(--dep-sub);margin-top:1px}
+.dep-cell{flex:1;padding:4px;border-right:1px solid var(--dep-border);min-height:52px;position:relative}
+.dep-cell:last-child{border-right:none}
+.dep-shift{border-radius:5px;padding:4px 7px;font-size:10px;font-weight:500;cursor:pointer;height:42px;display:flex;flex-direction:column;justify-content:center;transition:opacity .15s}
+.dep-shift:hover{opacity:.85}
+.dep-shift.floor{background:#E8F4FF;color:#006AFF;border-left:3px solid #006AFF}
+.dep-shift.bar{background:#FFF4E0;color:#CC7700;border-left:3px solid #F59E0B}
+.dep-shift.kitchen{background:#F0FFF4;color:#059669;border-left:3px solid #00B374}
+.dep-shift.mgmt{background:#F5F0FF;color:#7C3AED;border-left:3px solid #7C3AED}
+.dep-shift-time{font-weight:700;font-size:10px}
+.dep-shift-area{font-size:9px;opacity:.75;margin-top:1px}
+.dep-open{border-radius:5px;padding:4px 7px;font-size:10px;background:#FEF2F2;border:1px dashed #FCA5A5;color:var(--dep-red);height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:500}
+.dep-section{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--dep-bg);border-bottom:1px solid var(--dep-border);font-size:11px;font-weight:700;color:var(--dep-text);text-transform:uppercase;letter-spacing:.07em}
+.dep-section-count{background:var(--dep-border);color:var(--dep-sub);border-radius:10px;padding:1px 7px;font-size:10px}
+
+/* HAVN Panel */
+#havn-panel{width:0;flex-shrink:0;overflow:hidden;background:var(--navy2);border-left:none;transition:width .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;position:relative}
+#havn-panel.open{width:360px;border-left:1px solid var(--border)}
+#havn-toggle{position:fixed;right:0;top:50%;transform:translateY(-50%);width:28px;height:72px;background:var(--amber);border:none;border-radius:8px 0 0 8px;cursor:pointer;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:-3px 0 12px rgba(0,0,0,.18);transition:right .3s cubic-bezier(.4,0,.2,1),background .18s}
+#havn-toggle:hover{background:var(--amber2)}
+#havn-panel.open ~ #havn-toggle{right:360px}
+.toggle-text{font-family:"Helvetica Neue",sans-serif;font-size:9px;font-weight:300;color:var(--navy);letter-spacing:.12em;writing-mode:vertical-rl;text-orientation:mixed}
+.havn-topbar{height:52px;flex-shrink:0;background:var(--navy);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.havn-logo{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14px;font-weight:200;color:var(--amber);letter-spacing:.22em}
+.havn-sync{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--g2)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.havn-close{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.06);border:none;cursor:pointer;color:var(--g2);font-size:16px;display:flex;align-items:center;justify-content:center}
+.havn-tabs{display:flex;background:var(--navy);border-bottom:1px solid var(--border);flex-shrink:0}
+.havn-tab{flex:1;padding:9px 4px;border:none;background:none;font-size:11px;font-weight:600;color:var(--g2);cursor:pointer;border-bottom:2px solid transparent;font-family:'DM Sans',sans-serif;transition:all .18s}
+.havn-tab.on{color:var(--amber);border-bottom-color:var(--amber)}
+.havn-content{flex:1;overflow-y:auto;padding:14px}
+.havn-content::-webkit-scrollbar{width:3px}
+.havn-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.hp{display:none}.hp.on{display:block}
+.havn-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.hstat{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.hstat-l{font-size:9px;color:var(--g2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.hstat-v{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--white)}
+.hstat-s{font-size:9px;color:var(--g2);margin-top:2px}
+.c-a{color:var(--amber)}.c-g{color:var(--green)}.c-r{color:var(--red)}
+.sec{font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 7px;font-weight:600}
+.wli{display:flex;align-items:center;gap:8px;padding:9px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;margin-bottom:6px;cursor:pointer;transition:background .15s}
+.wli:hover{background:rgba(255,255,255,.06)}
+.wli-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.wli-name{font-size:12px;font-weight:600;color:var(--white);flex:1}
+.wli-role{font-size:10px;color:var(--g2);margin-top:1px}
+.wli-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;flex-shrink:0}
+.lb-a{background:rgba(29,185,84,.1);color:var(--green)}
+.lb-p{background:rgba(229,163,50,.12);color:var(--amber)}
+.alert-card{background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.2);border-radius:10px;padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:background .15s}
+.alert-card:hover{background:rgba(229,163,50,.1)}
+.alert-card.red{background:rgba(229,62,62,.06);border-color:rgba(229,62,62,.2)}
+.alert-card.green{background:rgba(29,185,84,.06);border-color:rgba(29,185,84,.2)}
+.alert-t{font-size:12px;font-weight:600;color:var(--white);margin-bottom:3px}
+.alert-d{font-size:11px;color:var(--g2);line-height:1.45}
+.bc-textarea{width:100%;height:80px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:10px;color:var(--white);font-size:12px;font-family:'DM Sans',sans-serif;resize:none;outline:none;line-height:1.5;transition:border .2s;margin-bottom:8px}
+.bc-textarea:focus{border-color:rgba(229,163,50,.35)}
+.bc-textarea::placeholder{color:var(--g3)}
+.aud-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.aud-chip{padding:4px 11px;border-radius:16px;font-size:11px;font-weight:500;border:1px solid var(--border);color:var(--g2);background:none;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.aud-chip.on{background:rgba(229,163,50,.1);border-color:rgba(229,163,50,.3);color:var(--amber)}
+.send-btn{width:100%;height:40px;background:var(--amber);border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;transition:background .15s}
+.send-btn:hover{background:var(--amber2)}
+.msg-prev{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:6px}
+.msg-meta{display:flex;justify-content:space-between;margin-bottom:5px}
+.msg-who{font-size:11px;font-weight:600;color:var(--white)}
+.msg-when{font-size:10px;color:var(--g3)}
+.msg-body{font-size:11px;color:var(--g1);line-height:1.45;margin-bottom:5px}
+.msg-stat{font-size:10px;color:var(--g3)}
+.msg-stat span{color:var(--g2)}
+.note{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.04);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--g3);line-height:1.5;margin-top:10px}
+.note strong{color:var(--g2)}
+.deal-row{display:flex;align-items:center;gap:10px;padding:9px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;margin-bottom:6px}
+.deal-ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.deal-nm{font-size:12px;font-weight:600;color:var(--white);flex:1}
+.deal-detail{font-size:10px;color:var(--g2);margin-top:1px}
+.deal-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;flex-shrink:0}
+.db-a{background:rgba(229,163,50,.12);color:var(--amber)}
+.db-t{background:rgba(13,107,94,.18);color:var(--teal2)}
+.db-g{background:rgba(29,185,84,.1);color:var(--green)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.8s infinite;display:inline-block;margin-right:3px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 22px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;z-index:9999;box-shadow:0 8px 28px rgba(0,0,0,.4);white-space:nowrap;animation:fadeUp .3s ease;pointer-events:none}
+@keyframes fadeUp{from{transform:translateX(-50%) translateY(12px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+.divider{height:1px;background:rgba(255,255,255,.06);margin:10px 0}
+.havn-status{flex-shrink:0;padding:8px 14px;background:var(--navy);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--g3)}
+.status-live{display:flex;align-items:center;gap:4px;color:var(--green)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- DEPUTY NAV -->
+  <div id="dep-nav">
+    <div class="dep-nav-logo">D</div>
+    <div class="dep-nav-ic on">📅</div>
+    <div class="dep-nav-ic">⏱</div>
+    <div class="dep-nav-ic">👥</div>
+    <div class="dep-nav-ic">✅</div>
+    <div class="dep-nav-ic">📊</div>
+    <div class="dep-nav-bot">
+      <div class="dep-nav-ic">💬</div>
+      <div class="dep-nav-ic">⚙️</div>
+    </div>
+  </div>
+
+  <!-- DEPUTY MAIN -->
+  <div id="dep-main">
+    <div class="dep-topbar">
+      <div class="dep-topbar-left">
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--dep-text)">Schedule</div>
+        <div class="dep-view-tabs">
+          <button class="dep-view-tab">Day</button>
+          <button class="dep-view-tab on">Week</button>
+          <button class="dep-view-tab">Fortnight</button>
+        </div>
+        <div class="dep-date-nav">
+          <div class="dep-arrow">‹</div>
+          <span>12 – 18 May 2026</span>
+          <div class="dep-arrow">›</div>
+        </div>
+      </div>
+      <div class="dep-topbar-right">
+        <button class="dep-btn dep-btn-ghost">Export</button>
+        <button class="dep-btn dep-btn-prim">+ Add shift</button>
+        <div class="dep-av">SM</div>
+      </div>
+    </div>
+    <div class="dep-schedule">
+      <div class="dep-loc-hd">
+        <div class="dep-loc-name">Worker</div>
+        <div class="dep-day-col">Mon 12</div>
+        <div class="dep-day-col">Tue 13</div>
+        <div class="dep-day-col today">Wed 14 ●</div>
+        <div class="dep-day-col">Thu 15</div>
+        <div class="dep-day-col">Fri 16</div>
+        <div class="dep-day-col">Sat 17</div>
+        <div class="dep-day-col">Sun 18</div>
+      </div>
+      <div class="dep-section"><span>The Ivy</span><span class="dep-section-count">8 workers</span></div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#0D6B5E">JM</div><div><div class="dep-w-name">Jessica Martinez</div><div class="dep-w-role">Floor staff</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">3pm–11pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">10am–6pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">10am–6pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#1E3A5F">DW</div><div><div class="dep-w-name">Daniel Wu</div><div class="dep-w-role">Kitchen</div></div></div>
+        <div class="dep-cell"><div class="dep-shift kitchen"><div class="dep-shift-time">9am–5pm</div><div class="dep-shift-area">Kitchen</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-shift kitchen"><div class="dep-shift-time">9am–5pm</div><div class="dep-shift-area">Kitchen</div></div></div>
+        <div class="dep-cell"><div class="dep-shift kitchen"><div class="dep-shift-time">9am–5pm</div><div class="dep-shift-area">Kitchen</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-shift kitchen"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Kitchen</div></div></div>
+        <div class="dep-cell"><div class="dep-shift kitchen"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Kitchen</div></div></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#5B21B6">AT</div><div><div class="dep-w-name">Aisha Thompson</div><div class="dep-w-role">Bar staff</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">5pm–1am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">5pm–1am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">5pm–1am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">5pm–1am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#0C4A6E">RB</div><div><div class="dep-w-name">Ryan Blake</div><div class="dep-w-role">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">8am–4pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">8am–4pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">8am–4pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">8am–4pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">8am–4pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#92400E">LP</div><div><div class="dep-w-name">Lisa Park</div><div class="dep-w-role">Floor staff</div></div></div>
+        <div class="dep-cell"><div class="dep-open">Open shift</div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">11am–7pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"></div>
+      </div>
+      <div class="dep-section"><span>Merivale Bar</span><span class="dep-section-count">5 workers</span></div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#1A3A5C">MK</div><div><div class="dep-w-name">Marcus Kelley</div><div class="dep-w-role">Bar staff</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">4pm–12am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">4pm–12am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">4pm–12am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">4pm–12am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"><div class="dep-shift bar"><div class="dep-shift-time">6pm–2am</div><div class="dep-shift-area">Bar</div></div></div>
+        <div class="dep-cell"></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#3B1E6E">SP</div><div><div class="dep-w-name">Sophia Park</div><div class="dep-w-role">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">10am–6pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">10am–6pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">10am–6pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"><div class="dep-shift mgmt"><div class="dep-shift-time">10am–6pm</div><div class="dep-shift-area">Management</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-worker"><div class="dep-w-av" style="background:#065F46">CJ</div><div><div class="dep-w-name">Chris Johnson</div><div class="dep-w-role">Floor staff</div></div></div>
+        <div class="dep-cell"></div>
+        <div class="dep-cell"><div class="dep-open">Open shift</div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">3pm–11pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">3pm–11pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">3pm–11pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"><div class="dep-shift floor"><div class="dep-shift-time">3pm–11pm</div><div class="dep-shift-area">Floor</div></div></div>
+        <div class="dep-cell"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HAVN PANEL -->
+  <div id="havn-panel">
+    <div class="havn-topbar">
+      <div class="havn-logo">HAVN</div>
+      <div class="havn-sync"><span class="sync-dot"></span>Live sync</div>
+      <button class="havn-close" onclick="togglePanel()">✕</button>
+    </div>
+    <div class="havn-tabs">
+      <button class="havn-tab on" onclick="hTab('overview',this)">Overview</button>
+      <button class="havn-tab" onclick="hTab('workers',this)">Workers</button>
+      <button class="havn-tab" onclick="hTab('deals',this)">Deals</button>
+      <button class="havn-tab" onclick="hTab('broadcast',this)">Broadcast</button>
+    </div>
+    <div class="havn-content">
+
+      <!-- OVERVIEW -->
+      <div class="hp on" id="hp-overview">
+        <div class="havn-stats">
+          <div class="hstat"><div class="hstat-l">Active</div><div class="hstat-v c-g">94<span style="font-size:11px">%</span></div><div class="hstat-s">wallets live</div></div>
+          <div class="hstat"><div class="hstat-l">Saved</div><div class="hstat-v c-a">$48k</div><div class="hstat-s">this month</div></div>
+          <div class="hstat"><div class="hstat-l">Pending</div><div class="hstat-v c-r">349</div><div class="hstat-s">not activated</div></div>
+        </div>
+        <div class="sec">Alerts</div>
+        <div class="alert-card red" onclick="hTab('workers',document.querySelectorAll('.havn-tab')[1])">
+          <div class="alert-t">⚠️ 349 workers haven't activated yet</div>
+          <div class="alert-d">Send a reminder via broadcast to get their wallet live.</div>
+        </div>
+        <div class="alert-card" onclick="hTab('deals',document.querySelectorAll('.havn-tab')[2])">
+          <div class="alert-t">🏷️ 3 live deals active this week</div>
+          <div class="alert-d">Shell 6c/L, Trader Joe's 15% off, Rosati's 2-for-1.</div>
+        </div>
+        <div class="alert-card green">
+          <div class="alert-t">✓ Open shifts visible in Deputy</div>
+          <div class="alert-d">2 open shifts this week. Deputy manages fill — HAVN reads only.</div>
+        </div>
+        <div class="sec">Wallet activation by location</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px">
+            <span style="font-size:12px;font-weight:500;color:var(--white)">The Ivy</span>
+            <div style="display:flex;align-items:center;gap:8px"><div style="width:70px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden"><div style="width:96%;height:100%;background:linear-gradient(90deg,var(--teal2),var(--amber))"></div></div><span style="font-size:11px;color:var(--green);font-weight:600">96%</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px">
+            <span style="font-size:12px;font-weight:500;color:var(--white)">Merivale Bar</span>
+            <div style="display:flex;align-items:center;gap:8px"><div style="width:70px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden"><div style="width:91%;height:100%;background:linear-gradient(90deg,var(--teal2),var(--amber))"></div></div><span style="font-size:11px;color:var(--green);font-weight:600">91%</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px">
+            <span style="font-size:12px;font-weight:500;color:var(--white)">The Establishment</span>
+            <div style="display:flex;align-items:center;gap:8px"><div style="width:70px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden"><div style="width:88%;height:100%;background:linear-gradient(90deg,var(--teal2),var(--amber))"></div></div><span style="font-size:11px;color:var(--amber);font-weight:600">88%</span></div>
+          </div>
+        </div>
+        <div class="note"><strong>Deputy integration:</strong> HAVN reads shift data to confirm worker schedules. All scheduling, leave, and attendance stay in Deputy.</div>
+      </div>
+
+      <!-- WORKERS -->
+      <div class="hp" id="hp-workers">
+        <div class="havn-stats">
+          <div class="hstat"><div class="hstat-l">Enrolled</div><div class="hstat-v">6,240</div><div class="hstat-s">all locations</div></div>
+          <div class="hstat"><div class="hstat-l">Active</div><div class="hstat-v c-g">5,891</div><div class="hstat-s">wallet live</div></div>
+          <div class="hstat"><div class="hstat-l">Pending</div><div class="hstat-v c-r">349</div><div class="hstat-s">not set up</div></div>
+        </div>
+        <div class="sec">On shift today — HAVN status</div>
+        <div class="wli"><div class="wli-av" style="background:#0D6B5E">JM</div><div style="flex:1"><div class="wli-name">Jessica Martinez</div><div class="wli-role">Floor · The Ivy · 3pm–11pm</div></div><span class="wli-badge lb-a">Active</span></div>
+        <div class="wli"><div class="wli-av" style="background:#5B21B6">AT</div><div style="flex:1"><div class="wli-name">Aisha Thompson</div><div class="wli-role">Bar · The Ivy · 5pm–1am</div></div><span class="wli-badge lb-a">Active</span></div>
+        <div class="wli"><div class="wli-av" style="background:#0C4A6E">RB</div><div style="flex:1"><div class="wli-name">Ryan Blake</div><div class="wli-role">Mgmt · The Ivy · 8am–4pm</div></div><span class="wli-badge lb-a">Active</span></div>
+        <div class="wli"><div class="wli-av" style="background:#1A3A5C">MK</div><div style="flex:1"><div class="wli-name">Marcus Kelley</div><div class="wli-role">Bar · Merivale · 4pm–12am</div></div><span class="wli-badge lb-a">Active</span></div>
+        <div class="wli"><div class="wli-av" style="background:#3B1E6E">SP</div><div style="flex:1"><div class="wli-name">Sophia Park</div><div class="wli-role">Mgmt · Merivale · 10am–6pm</div></div><span class="wli-badge lb-a">Active</span></div>
+        <div class="sec" style="margin-top:14px">Pending activation</div>
+        <div class="wli"><div class="wli-av" style="background:#4A2010">DW</div><div style="flex:1"><div class="wli-name">Daniel Wu</div><div class="wli-role">Kitchen · The Ivy</div></div><span class="wli-badge lb-p">Pending</span></div>
+        <div class="wli"><div class="wli-av" style="background:#065F46">CJ</div><div style="flex:1"><div class="wli-name">Chris Johnson</div><div class="wli-role">Floor · Merivale Bar</div></div><span class="wli-badge lb-p">Pending</span></div>
+        <div style="padding:9px 10px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;text-align:center;font-size:11px;color:var(--g3);cursor:pointer" onclick="hTab('broadcast',document.querySelectorAll('.havn-tab')[3])">+ 347 more pending — send reminder →</div>
+        <div class="note"><strong>Privacy:</strong> Spending data is never visible here. HAVN shows wallet activation status only — not how workers use their benefit.</div>
+      </div>
+
+      <!-- DEALS -->
+      <div class="hp" id="hp-deals">
+        <div style="font-size:12px;color:var(--g2);margin-bottom:12px;line-height:1.55">Live offers in the HAVN app for your workers right now. Managed by HAVN — no action needed from you.</div>
+        <div class="sec">Active now</div>
+        <div class="deal-row"><div class="deal-ic" style="background:#E8000D">⛽</div><div style="flex:1"><div class="deal-nm">Shell</div><div class="deal-detail"><span class="live-dot"></span>6c off per litre · All grades</div></div><span class="deal-badge db-t">6c OFF</span></div>
+        <div class="deal-row"><div class="deal-ic" style="background:#CE1126;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center">TJ</div><div style="flex:1"><div class="deal-nm">Trader Joe's</div><div class="deal-detail"><span class="live-dot"></span>15% off own brand</div></div><span class="deal-badge db-a">15% OFF</span></div>
+        <div class="deal-row"><div class="deal-ic" style="background:#C41230">🍕</div><div style="flex:1"><div class="deal-nm">Rosati's Pizza</div><div class="deal-detail"><span class="live-dot"></span>2 for 1 · All week</div></div><span class="deal-badge db-g">2 FOR 1</span></div>
+        <div class="deal-row"><div class="deal-ic" style="background:#1565C0">🚗</div><div style="flex:1"><div class="deal-nm">My Car Wash</div><div class="deal-detail"><span class="live-dot"></span>20% off all packages</div></div><span class="deal-badge db-a">20% OFF</span></div>
+        <div class="deal-row"><div class="deal-ic" style="background:#1A3A6E">🏋️</div><div style="flex:1"><div class="deal-nm">City Climbing</div><div class="deal-detail"><span class="live-dot"></span>$36 off per session</div></div><span class="deal-badge db-t">$36 OFF</span></div>
+        <div class="sec" style="margin-top:14px">Team savings this month</div>
+        <div style="background:rgba(229,163,50,.07);border:1px solid rgba(229,163,50,.18);border-radius:10px;padding:13px">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--amber);margin-bottom:6px">$48,200</div>
+          <div style="font-size:11px;color:var(--g2);margin-bottom:8px">Combined savings across your workforce</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--g1)">Fuel (Shell)</span><span style="color:var(--white);font-weight:600">$18,400</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--g1)">Grocery (Trader Joe's)</span><span style="color:var(--white);font-weight:600">$16,200</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:var(--g1)">Dining & other</span><span style="color:var(--white);font-weight:600">$13,600</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BROADCAST -->
+      <div class="hp" id="hp-broadcast">
+        <div class="note" style="margin-bottom:14px;margin-top:0"><strong>Deputy first.</strong> Use Deputy for team messaging if you have it. This is a fallback — or for reaching workers who haven't activated HAVN yet.</div>
+        <div class="sec" style="margin-top:0">Message</div>
+        <textarea class="bc-textarea" id="bc-text" placeholder="Write your message — workers receive it as a push notification in HAVN…"></textarea>
+        <div class="sec">Audience</div>
+        <div class="aud-row">
+          <button class="aud-chip on" onclick="toggleChip(this)">All workers (6,240)</button>
+          <button class="aud-chip" onclick="toggleChip(this)">The Ivy</button>
+          <button class="aud-chip" onclick="toggleChip(this)">Merivale Bar</button>
+          <button class="aud-chip" onclick="toggleChip(this)">Pending (349)</button>
+        </div>
+        <button class="send-btn" onclick="sendBroadcast()">Send via HAVN →</button>
+        <div class="divider"></div>
+        <div class="sec" style="margin-top:0">Sent</div>
+        <div id="bc-sent">
+          <div class="msg-prev"><div class="msg-meta"><div class="msg-who">All workers · 6,240</div><div class="msg-when">Today 9:14</div></div><div class="msg-body">Your HAVN wallet is active — save automatically at Shell, Trader Joe's and partner merchants.</div><div class="msg-stat"><span>✓✓ Delivered 6,240</span>&nbsp;&nbsp;<span>Opened 4,891 (78%)</span></div></div>
+          <div class="msg-prev"><div class="msg-meta"><div class="msg-who">All workers · 6,240</div><div class="msg-when">Monday</div></div><div class="msg-body">Welcome to HAVN — your new benefit from Merivale Group. Check the app for offers near you.</div><div class="msg-stat"><span>✓✓ Delivered 6,240</span>&nbsp;&nbsp;<span>Opened 5,180 (83%)</span></div></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="havn-status">
+      <div class="status-live"><span class="sync-dot"></span>Deputy sync active</div>
+      <span>$1.83 × 6,240 workers · $11,419/wk</span>
+    </div>
+  </div>
+
+</div>
+
+<button id="havn-toggle" onclick="togglePanel()">
+  <span class="toggle-text">HAVN</span>
+</button>
+
+<script>
+let panelOpen = false;
+function togglePanel(){
+  panelOpen = !panelOpen;
+  const p = document.getElementById('havn-panel');
+  if(panelOpen) p.classList.add('open'); else p.classList.remove('open');
+}
+setTimeout(()=>togglePanel(), 500);
+
+function hTab(id,el){
+  document.querySelectorAll('.hp').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.havn-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('hp-'+id).classList.add('on');
+  if(el) el.classList.add('on');
+}
+function toggleChip(el){ el.classList.toggle('on'); }
+function sendBroadcast(){
+  const txt=document.getElementById('bc-text').value.trim();
+  if(!txt){ toast('Please write a message first.','red'); return; }
+  const chips=document.querySelectorAll('#hp-broadcast .aud-chip.on');
+  const aud=chips.length?chips[0].textContent.trim():'All workers';
+  const t=new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'});
+  const card=document.createElement('div');
+  card.className='msg-prev';
+  card.innerHTML=`<div class="msg-meta"><div class="msg-who">${aud}</div><div class="msg-when">Today ${t}</div></div><div class="msg-body">${txt}</div><div class="msg-stat"><span>✓ Sending…</span></div>`;
+  const list=document.getElementById('bc-sent');
+  list.insertBefore(card,list.firstChild);
+  document.getElementById('bc-text').value='';
+  setTimeout(()=>{card.querySelector('.msg-stat').innerHTML='<span>✓✓ Delivered</span>&nbsp;&nbsp;<span>Push sent</span>';},1400);
+  toast('Message sent via HAVN');
+}
+function toast(msg,type='green'){
+  const t=document.createElement('div');
+  t.className='toast';t.style.background=type==='red'?'var(--red)':'var(--green)';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400);},2600);
+}
+document.querySelectorAll('.dep-nav-ic').forEach(ic=>{
+  ic.addEventListener('click',function(){
+    document.querySelectorAll('.dep-nav-ic').forEach(x=>x.classList.remove('on'));
+    this.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
